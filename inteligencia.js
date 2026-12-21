@@ -925,6 +925,9 @@ export async function atender(request, env, ctx) {
     return token && !/[<\s]/.test(token) ? new Response(token, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } })
       : new Response("Not found", { status: 404 });
   }
+  // Prueba de propiedad de la ficha de Glama (glama.ai/mcp/connectors/com.eselweb/business-checks).
+  if (ruta === "/.well-known/glama.json" || ruta === "/mcp/.well-known/glama.json")
+    return json({ $schema: "https://glama.ai/mcp/schemas/connector.json", claim: "glama_claim_lrKsX1pLy4OKRaLHu0pWbN7n1cVs3ER0" }, 200, { "Cache-Control": "public, max-age=300" });
   const esMcp = ruta === "/mcp";
   if (!esMcp && ruta !== "/api/v1" && !ruta.startsWith("/api/v1/")) return null;
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
