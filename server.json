@@ -3,9 +3,16 @@
   "name": "com.eselweb/business-checks",
   "title": "Esel business checks",
   "description": "Free checks for a local business website: contact paths, AI crawler access, phone consistency.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "websiteUrl": "https://eselweb.com/tools/business-checks-api",
   "remotes": [
-    { "type": "streamable-http", "url": "https://eselweb.com/mcp" }
-  ]
+    {
+      "type": "streamable-http",
+      "url": "https://eselweb.com/mcp"
+    }
+  ],
+  "repository": {
+    "url": "https://github.com/wuarachannel-lgtm/esel-business-checks",
+    "source": "github"
+  }
 }
