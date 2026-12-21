@@ -9,6 +9,10 @@ A business owner asks an AI assistant why the phone is quiet. The assistant can 
 - MCP Registry name: `com.eselweb/business-checks`
 - Documentation and forms for people: https://eselweb.com/tools/business-checks-api
 
+[![Esel business checks MCP connector](https://glama.ai/mcp/connectors/com.eselweb/business-checks/badges/score.svg)](https://glama.ai/mcp/connectors/com.eselweb/business-checks)
+
+On the [Glama connector page](https://glama.ai/mcp/connectors/com.eselweb/business-checks) you can browse the tools and try the server online before connecting it.
+
 ## Connect
 
 Add the remote server to any MCP client that supports Streamable HTTP:
