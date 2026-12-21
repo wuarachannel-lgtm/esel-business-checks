@@ -1,0 +1,9 @@
+{
+  "name": "esel-business-checks",
+  "version": "1.0.0",
+  "description": "Free checks for local business websites, as a JSON API and an MCP server.",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://eselweb.com/tools/business-checks-api",
+  "scripts": { "test": "node --test prueba_inteligencia.mjs", "dev": "wrangler dev" }
+}

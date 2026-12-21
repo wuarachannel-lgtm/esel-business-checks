@@ -1,0 +1,11 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.eselweb/business-checks",
+  "title": "Esel business checks",
+  "description": "Free checks for a local business website: contact paths, AI crawler access, phone consistency.",
+  "version": "1.0.0",
+  "websiteUrl": "https://eselweb.com/tools/business-checks-api",
+  "remotes": [
+    { "type": "streamable-http", "url": "https://eselweb.com/mcp" }
+  ]
+}

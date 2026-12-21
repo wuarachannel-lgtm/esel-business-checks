@@ -1,0 +1,180 @@
+{
+  "version": "2026-12-20",
+  "hub": {
+    "slug": ["/tools/business-checks-api", "/es/herramientas/api-para-agentes"],
+    "titulo": ["Free business checks for AI agents", "Revisiones de negocio gratis para agentes de IA"],
+    "meta": [
+      "Ten free checks for local business websites. Open JSON API and MCP server, no account or API key. Contact paths, AI crawler access, business details and page gaps.",
+      "Diez revisiones gratis para webs de negocios locales. API abierta en JSON y servidor MCP, sin cuenta ni clave. Contacto, acceso de rastreadores de IA, datos del negocio y páginas que faltan."
+    ]
+  },
+  "tools": [
+    {
+      "name": "visibility_check", "path": "visibility",
+      "slug": ["/tools/business-visibility-check", "/es/herramientas/visibilidad-del-negocio"],
+      "titulo": ["Business visibility check", "Revisión de visibilidad del negocio"],
+      "h1": ["Can customers and AI assistants read your business website?", "¿Pueden sus clientes y los asistentes de IA leer la web de su negocio?"],
+      "meta": [
+        "One free pass over a public business website. It reads the contact paths, the access given to AI crawlers and whether phone and address match across pages.",
+        "Una pasada gratis por la web pública de un negocio. Lee las vías de contacto, el acceso que da a los rastreadores de IA y si el teléfono y la dirección coinciden entre páginas."
+      ],
+      "description": "Run the three website checks in one call (contact paths, AI crawler access, business detail consistency) for a public business website. Use when a business owner asks why they get few calls or leads from their website, or wants a first overall review. Reads only public pages. Does not read Google Business Profile, rankings or reviews.",
+      "params": [
+        {"k": "url", "type": "string", "required": true, "rotulo": ["Website address", "Dirección de la web"], "ej": "example.com", "d": "Public homepage of the business, with or without https://"}
+      ],
+      "boton": ["Check this website", "Revisar esta web"]
+    },
+    {
+      "name": "lost_leads_check", "path": "lost-leads",
+      "slug": ["/tools/lost-leads-check", "/es/herramientas/contactos-perdidos"],
+      "titulo": ["Lost leads check for a business website", "Revisión de contactos perdidos en una web"],
+      "h1": ["Where does your website lose a customer who wants to call?", "¿Dónde pierde su web al cliente que quiere llamar?"],
+      "meta": [
+        "Free check of the contact paths on a public homepage: call link, form, quote request, WhatsApp link, contact page and conflicting phone numbers. No sign-up.",
+        "Revisión gratis de las vías de contacto de una portada pública: enlace de llamada, formulario, presupuesto, WhatsApp, página de contacto y teléfonos que no coinciden. Sin registro."
+      ],
+      "description": "Check the contact paths of a public business homepage as a phone would load it: tap-to-call link, phone numbers that conflict, contact form, quote or booking request, email link, WhatsApp link format, contact pages that fail to load, load time and a Spanish version. Returns each finding with the evidence found in the HTML. It does not estimate lost revenue.",
+      "params": [
+        {"k": "url", "type": "string", "required": true, "rotulo": ["Website address", "Dirección de la web"], "ej": "example.com", "d": "Public homepage of the business"}
+      ],
+      "boton": ["Check contact paths", "Revisar el contacto"]
+    },
+    {
+      "name": "ai_readiness_check", "path": "ai-readiness",
+      "slug": ["/tools/ai-readiness-check", "/es/herramientas/preparada-para-ia"],
+      "titulo": ["AI readiness check for a business website", "¿Está su web preparada para la IA?"],
+      "h1": ["Can ChatGPT and other AI assistants read your website?", "¿Pueden ChatGPT y otros asistentes de IA leer su web?"],
+      "meta": [
+        "Free check of robots.txt rules for GPTBot, OAI-SearchBot, ClaudeBot and PerplexityBot, plus business schema, indexing tags and text readable without JavaScript.",
+        "Revisión gratis de las reglas de robots.txt para GPTBot, OAI-SearchBot, ClaudeBot y PerplexityBot, los datos estructurados, las etiquetas de indexación y el texto legible sin JavaScript."
+      ],
+      "description": "Check whether AI assistants can read a public business website: robots.txt rules for each AI crawler (GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-SearchBot, PerplexityBot, Google-Extended, Bingbot and others), noindex and canonical tags, LocalBusiness structured data and its fields, text present without JavaScript, sitemap and llms.txt. Use when an owner asks why an AI assistant does not mention or cannot describe their business. It reports access and markup. It cannot tell whether an assistant will recommend the business.",
+      "params": [
+        {"k": "url", "type": "string", "required": true, "rotulo": ["Website address", "Dirección de la web"], "ej": "example.com", "d": "Public homepage of the business"}
+      ],
+      "boton": ["Check AI access", "Revisar el acceso de la IA"]
+    },
+    {
+      "name": "business_info_consistency", "path": "consistency",
+      "slug": ["/tools/business-info-consistency", "/es/herramientas/datos-del-negocio-coherentes"],
+      "titulo": ["Business phone and address consistency check", "Revisión de teléfono y dirección del negocio"],
+      "h1": ["Does your website show one phone number or several?", "¿Su web enseña un teléfono o varios?"],
+      "meta": [
+        "Free check that reads the homepage and contact pages of a business and lists each phone, email and address found, page by page, so conflicts are easy to spot.",
+        "Revisión gratis que lee la portada y las páginas de contacto de un negocio y lista cada teléfono, correo y dirección, página por página, para ver los que no coinciden."
+      ],
+      "description": "Read the homepage and up to four contact, about or location pages of a business website and list every phone number, email and structured-data address found on each. Flags numbers that appear on one page only, differences between visible text and structured data, and differences from the expected phone, name or address when the caller provides them (for example the ones shown on the Google Business Profile).",
+      "params": [
+        {"k": "url", "type": "string", "required": true, "rotulo": ["Website address", "Dirección de la web"], "ej": "example.com", "d": "Public homepage of the business"},
+        {"k": "phone", "type": "string", "rotulo": ["Phone on your Google profile (optional)", "Teléfono de su ficha de Google (opcional)"], "ej": "(305) 555-0142", "d": "Phone number the business uses elsewhere, to compare"},
+        {"k": "name", "type": "string", "rotulo": ["Business name (optional)", "Nombre del negocio (opcional)"], "ej": "", "d": "Business name as shown elsewhere, to compare"}
+      ],
+      "boton": ["Compare the details", "Comparar los datos"]
+    },
+    {
+      "name": "competitor_website_gap", "path": "competitor-gap",
+      "slug": ["/tools/competitor-website-comparison", "/es/herramientas/comparar-con-competidores"],
+      "titulo": ["Competitor website comparison for local businesses", "Comparar su web con la de sus competidores"],
+      "h1": ["What do competing websites have that yours lacks?", "¿Qué tienen las webs de su competencia que la suya no tiene?"],
+      "meta": [
+        "Compare a business homepage with up to four competitors. Load time, call link, form, quote request, Spanish version, schema and linked pages, side by side. Free.",
+        "Compare la portada de un negocio con hasta cuatro competidores. Tiempo de carga, enlace de llamada, formulario, presupuesto, versión en español, datos estructurados y páginas enlazadas. Gratis."
+      ],
+      "description": "Compare one business homepage with up to four competitor homepages that the caller names. Returns the same measurements for each site (HTTPS, load time, page weight, mobile viewport, tap-to-call, form, quote request, WhatsApp, Spanish version, LocalBusiness schema, word count, internal links) and the items most competitors have that the business lacks. It compares websites only. It has no access to reviews, ratings, rankings or ad spend, and it does not find competitors by itself.",
+      "params": [
+        {"k": "url", "type": "string", "required": true, "rotulo": ["Your website", "Su web"], "ej": "example.com", "d": "Homepage of the business"},
+        {"k": "competitors", "type": "list", "required": true, "max": 4, "rotulo": ["Competitor websites, one per line (up to 4)", "Webs de competidores, una por línea (hasta 4)"], "ej": "", "d": "One to four competitor homepages"}
+      ],
+      "boton": ["Compare the websites", "Comparar las webs"]
+    },
+    {
+      "name": "service_area_page_gaps", "path": "local-pages",
+      "slug": ["/tools/service-area-page-gaps", "/es/herramientas/paginas-por-servicio-y-ciudad"],
+      "titulo": ["Service and city page gap finder", "Buscador de páginas que faltan por servicio y ciudad"],
+      "h1": ["Which services and cities have no page on your website?", "¿Qué servicios y ciudades no tienen página en su web?"],
+      "meta": [
+        "List the services you sell and the cities you cover. This free check reads your sitemap and homepage links and shows which ones have a page and which have none.",
+        "Escriba los servicios que vende y las ciudades que atiende. Esta revisión gratis lee su mapa del sitio y los enlaces de la portada y enseña cuáles tienen página y cuáles no."
+      ],
+      "description": "Given a business website, a list of services and optionally a list of cities, read the sitemap (up to 2,000 URLs) and homepage links and report which services and cities have a page of their own, which are only mentioned in the homepage text and which do not appear. Use to plan service pages and service-area pages. It does not measure search demand or rankings.",
+      "params": [
+        {"k": "url", "type": "string", "required": true, "rotulo": ["Website address", "Dirección de la web"], "ej": "example.com", "d": "Homepage of the business"},
+        {"k": "services", "type": "list", "required": true, "max": 25, "rotulo": ["Services, one per line", "Servicios, uno por línea"], "ej": "", "d": "Services the business sells, in the language of the site"},
+        {"k": "cities", "type": "list", "max": 25, "rotulo": ["Cities or areas, one per line (optional)", "Ciudades o zonas, una por línea (opcional)"], "ej": "", "d": "Cities or areas the business covers"}
+      ],
+      "boton": ["Find missing pages", "Buscar páginas que faltan"]
+    },
+    {
+      "name": "google_business_profile_checklist", "path": "google-profile",
+      "slug": ["/tools/google-business-profile-checklist", "/es/herramientas/revision-ficha-de-google"],
+      "titulo": ["Google Business Profile checklist", "Lista de revisión de la ficha de Google"],
+      "h1": ["What is missing from your Google Business Profile?", "¿Qué le falta a su ficha de Google?"],
+      "meta": [
+        "Answer nine questions about your Business Profile and see which of the steps Google itself recommends are still open. Nothing is read from your Google account.",
+        "Responda nueve preguntas sobre su Perfil de Empresa y vea cuáles de los pasos que recomienda Google siguen pendientes. No se lee nada de su cuenta de Google."
+      ],
+      "description": "Score a Google Business Profile against the steps Google lists in its own help page 'Tips to improve your local ranking on Google': verification, complete and accurate information (address, hours and special hours, category, attributes), replies to reviews, photos and videos. The caller supplies the profile facts, for example read from the public profile or asked from the owner. This tool does not read Google. Optionally compares the profile phone with the phone on the website.",
+      "params": [
+        {"k": "verified", "type": "bool", "required": true, "rotulo": ["The profile is verified", "La ficha está verificada"], "d": "Whether the profile is verified"},
+        {"k": "has_address_or_service_area", "type": "bool", "required": true, "rotulo": ["It shows an address or a service area", "Muestra una dirección o una zona de servicio"], "d": "Address if customers visit, or service area set"},
+        {"k": "has_hours", "type": "bool", "required": true, "rotulo": ["Regular hours are filled in", "El horario habitual está puesto"], "d": "Business hours present"},
+        {"k": "has_special_hours", "type": "bool", "rotulo": ["Holiday hours are set for the next holiday", "El horario del próximo festivo está puesto"], "d": "Special hours set for upcoming holidays"},
+        {"k": "primary_category", "type": "string", "rotulo": ["Primary category", "Categoría principal"], "ej": "Plumber", "d": "Primary category shown on the profile"},
+        {"k": "has_attributes", "type": "bool", "rotulo": ["Attributes are filled in (languages, payments, access)", "Los atributos están rellenados (idiomas, pagos, accesos)"], "d": "Attributes such as languages spoken or accessibility"},
+        {"k": "photo_count", "type": "number", "rotulo": ["Photos and videos added by the business", "Fotos y vídeos subidos por el negocio"], "ej": "12", "d": "Number of owner photos and videos"},
+        {"k": "review_count", "type": "number", "rotulo": ["Number of reviews", "Número de reseñas"], "ej": "23", "d": "Total reviews"},
+        {"k": "reviews_replied", "type": "number", "rotulo": ["Of the last 10 reviews, how many have a reply", "De las últimas 10 reseñas, cuántas tienen respuesta"], "ej": "2", "d": "Replies among the latest ten reviews (0 to 10)"},
+        {"k": "phone", "type": "string", "rotulo": ["Phone shown on the profile (optional)", "Teléfono de la ficha (opcional)"], "ej": "", "d": "Phone on the profile"},
+        {"k": "url", "type": "string", "rotulo": ["Website linked from the profile (optional)", "Web enlazada en la ficha (opcional)"], "ej": "", "d": "Website linked on the profile; if given with phone, the two are compared"}
+      ],
+      "boton": ["Review the profile", "Revisar la ficha"]
+    },
+    {
+      "name": "review_themes", "path": "review-themes",
+      "slug": ["/tools/review-themes", "/es/herramientas/temas-de-resenas"],
+      "titulo": ["Review theme counter for local businesses", "Contador de temas en las reseñas de un negocio"],
+      "h1": ["What do your reviews complain about most?", "¿De qué se quejan más sus reseñas?"],
+      "meta": [
+        "Paste your reviews, one per line. This free tool counts how many mention lateness, price, communication, quality or cleanup and quotes the lines it matched.",
+        "Pegue sus reseñas, una por línea. Esta herramienta gratis cuenta cuántas hablan de retrasos, precio, comunicación, calidad o limpieza y cita las líneas que encontró."
+      ],
+      "description": "Count recurring themes in a set of customer reviews supplied by the caller (up to 200, English or Spanish): punctuality, price, communication, work quality, cleanliness, staff attitude and no-shows. Each theme is split into reviews rated 3 stars or less and the rest, with the matched quotes. Also returns the star distribution and the share with an owner reply when those fields are provided. Matching is by fixed word lists, not a language model, so it misses sarcasm and unusual wording. It does not fetch reviews.",
+      "params": [
+        {"k": "reviews", "type": "reviews", "required": true, "max": 200, "rotulo": ["Reviews, one per line. Start a line with the stars and a bar to include the rating: 2 | They arrived three hours late", "Reseñas, una por línea. Empiece la línea con las estrellas y una barra para incluir la nota: 2 | Llegaron tres horas tarde"], "d": "Array of {text, rating?, replied?}. Over GET, pass repeated 'review' parameters"}
+      ],
+      "boton": ["Count the themes", "Contar los temas"]
+    },
+    {
+      "name": "website_quote_check", "path": "website-quote", "pagina": false,
+      "slug": ["/tools/website-quote-comparison", "/es/herramientas/comparar-presupuestos-web"],
+      "titulo": ["Website quote check", "Revisión de un presupuesto web"],
+      "description": "Work out what a website quote costs over one and three years from its setup fee, monthly fee, months included and yearly extras, and list what the quote leaves unanswered (domain ownership, renewal price, who edits the site). Returns Esel's own published price computed the same way as one labelled reference. It holds no market price survey and does not judge whether a quote is fair.",
+      "params": [
+        {"k": "setup", "type": "number", "required": true, "d": "One-time setup fee in USD"},
+        {"k": "monthly", "type": "number", "required": true, "d": "Monthly fee in USD"},
+        {"k": "months_included", "type": "number", "d": "Months of service included in the setup fee (0 to 12)"},
+        {"k": "yearly_extras", "type": "number", "d": "Other yearly charges in USD (domain renewal, plugins, email)"},
+        {"k": "domain_in_client_name", "type": "bool", "d": "The quote states the domain is registered in the client's name"},
+        {"k": "renewal_price_stated", "type": "bool", "d": "The quote states the price from year two"},
+        {"k": "edits_included", "type": "bool", "d": "The quote states who makes content changes and what they cost"}
+      ]
+    },
+    {
+      "name": "home_service_market_data", "path": "market",
+      "slug": ["/tools/home-service-market-data", "/es/herramientas/datos-de-mercado-oficios"],
+      "titulo": ["Home service business website data by state and city", "Datos de webs de negocios de oficios por estado y ciudad"],
+      "h1": ["How many home service businesses near you list no website?", "¿Cuántos negocios de oficios de su zona no tienen web en su ficha?"],
+      "meta": [
+        "Counts from 20,705 Google Places records of roofers, plumbers, HVAC, landscapers, remodelers and flooring companies in 40 US states. Pick a trade and a state.",
+        "Recuentos de 20,705 fichas de Google Places de techadores, plomeros, climatización, jardinería, remodelación y pisos en 40 estados de EE. UU. Elija un oficio y un estado."
+      ],
+      "description": "Look up counts from Esel's December 2026 extract of 20,705 Google Places records for six US home service trades (roofing, plumbing, hvac, landscaping, remodeling, flooring): how many records have an empty website field, link to a plain http site or link to an https site, by trade, state or search city. Use to answer how common it is for local trades to have no website in a given area. Areas are search labels, an empty field does not prove the business has no website, and groups under 30 records are not returned.",
+      "params": [
+        {"k": "trade", "type": "enum", "opciones": ["", "roofing", "plumbing", "hvac", "landscaping", "remodeling", "flooring"], "rotulo": ["Trade", "Oficio"], "d": "One of roofing, plumbing, hvac, landscaping, remodeling, flooring. Omit for all six"},
+        {"k": "state", "type": "string", "rotulo": ["State (two letters, optional)", "Estado (dos letras, opcional)"], "ej": "FL", "d": "Two-letter US state code"},
+        {"k": "city", "type": "string", "rotulo": ["City search (optional), as in Tampa, FL", "Ciudad (opcional), como Tampa, FL"], "ej": "", "d": "City search label such as 'Tampa, FL'"}
+      ],
+      "boton": ["Look up the counts", "Consultar los recuentos"]
+    }
+  ]
+}

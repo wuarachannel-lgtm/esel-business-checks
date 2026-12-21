@@ -1,0 +1,6 @@
+{
+  "name": "business-checks",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-06",
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true }
+}
