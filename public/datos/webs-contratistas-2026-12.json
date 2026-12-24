@@ -1,0 +1,167 @@
+{
+ "date": "2026-12-22",
+ "study": [
+  "/guides/contractor-website-benchmark",
+  "/es/guias/estudio-paginas-web-de-contratistas"
+ ],
+ "labels": {
+  "call_link": [
+   "Phone number you can tap",
+   "Teléfono que se puede pulsar"
+  ],
+  "call_link_first_screen": [
+   "Phone link on the first screen",
+   "Teléfono en la primera pantalla"
+  ],
+  "headline_names_trade": [
+   "Main heading names the trade",
+   "El titular nombra el oficio"
+  ],
+  "headline_names_place": [
+   "Main heading names a place",
+   "El titular nombra la zona"
+  ],
+  "license_number": [
+   "License number in text",
+   "Número de licencia escrito"
+  ],
+  "price": [
+   "A price for any job",
+   "El precio de algún trabajo"
+  ],
+  "form": [
+   "Form on the home page",
+   "Formulario en la portada"
+  ],
+  "reviews": [
+   "Reviews or testimonials",
+   "Reseñas o testimonios"
+  ],
+  "financing": [
+   "Financing",
+   "Financiamiento"
+  ],
+  "spanish": [
+   "A version in Spanish",
+   "Versión en español"
+  ],
+  "business_data": [
+   "Business data for search engines",
+   "Datos del negocio para buscadores"
+  ]
+ },
+ "trades": {
+  "all": {
+   "sites": 1227,
+   "percent": {
+    "call_link": 86.3,
+    "call_link_first_screen": 65.3,
+    "headline_names_trade": 70.8,
+    "headline_names_place": 44.8,
+    "license_number": 30.3,
+    "price": 10.8,
+    "form": 43.4,
+    "reviews": 66.1,
+    "financing": 31.8,
+    "spanish": 2.0,
+    "business_data": 53.2
+   }
+  },
+  "roofing": {
+   "sites": 207,
+   "percent": {
+    "call_link": 92.8,
+    "call_link_first_screen": 70.0,
+    "headline_names_trade": 76.8,
+    "headline_names_place": 53.1,
+    "license_number": 31.9,
+    "price": 9.7,
+    "form": 54.1,
+    "reviews": 70.5,
+    "financing": 44.0,
+    "spanish": 2.4,
+    "business_data": 58.5
+   }
+  },
+  "plumbing": {
+   "sites": 206,
+   "percent": {
+    "call_link": 91.3,
+    "call_link_first_screen": 76.2,
+    "headline_names_trade": 74.8,
+    "headline_names_place": 55.8,
+    "license_number": 48.5,
+    "price": 18.0,
+    "form": 51.0,
+    "reviews": 76.7,
+    "financing": 39.3,
+    "spanish": 2.4,
+    "business_data": 58.7
+   }
+  },
+  "hvac": {
+   "sites": 211,
+   "percent": {
+    "call_link": 95.3,
+    "call_link_first_screen": 81.5,
+    "headline_names_trade": 77.3,
+    "headline_names_place": 54.5,
+    "license_number": 48.3,
+    "price": 14.7,
+    "form": 38.9,
+    "reviews": 73.5,
+    "financing": 59.7,
+    "spanish": 2.4,
+    "business_data": 64.5
+   }
+  },
+  "landscaping": {
+   "sites": 210,
+   "percent": {
+    "call_link": 76.2,
+    "call_link_first_screen": 47.6,
+    "headline_names_trade": 65.2,
+    "headline_names_place": 31.0,
+    "license_number": 12.9,
+    "price": 7.6,
+    "form": 31.9,
+    "reviews": 56.7,
+    "financing": 5.2,
+    "spanish": 1.4,
+    "business_data": 41.4
+   }
+  },
+  "remodeling": {
+   "sites": 202,
+   "percent": {
+    "call_link": 79.7,
+    "call_link_first_screen": 57.4,
+    "headline_names_trade": 63.4,
+    "headline_names_place": 36.6,
+    "license_number": 27.2,
+    "price": 6.9,
+    "form": 41.1,
+    "reviews": 63.9,
+    "financing": 15.3,
+    "spanish": 1.5,
+    "business_data": 48.5
+   }
+  },
+  "flooring": {
+   "sites": 191,
+   "percent": {
+    "call_link": 82.2,
+    "call_link_first_screen": 58.1,
+    "headline_names_trade": 67.0,
+    "headline_names_place": 37.2,
+    "license_number": 11.5,
+    "price": 7.3,
+    "form": 44.0,
+    "reviews": 54.5,
+    "financing": 26.2,
+    "spanish": 2.1,
+    "business_data": 47.1
+   }
+  }
+ }
+}

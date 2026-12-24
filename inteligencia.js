@@ -9,6 +9,8 @@
 // Lo que estas revisiones NO hacen va escrito en `limits` de cada respuesta:
 // un agente que cite el resultado tiene que poder citar también su alcance.
 import DEF from "./inteligencia.json" with { type: "json" };
+import { aligerar, senales as senalesDe } from "./cotejo.js";
+import { senales as senalesSalon } from "./cotejo-salones.js";
 
 const DOMINIO = "https://eselweb.com";
 const UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 " +
@@ -44,7 +46,7 @@ function segura(u, c) {
   if (mala) throw new Fallo(400, T(c, "Only public websites on a domain name can be checked", "Solo se revisan webs públicas con nombre de dominio"));
 }
 
-async function leer(r) {
+async function leer(r, max = MAX_BYTES) {
   const lector = r.body?.getReader();
   if (!lector) return { texto: "", bytes: 0, cortado: false };
   const trozos = [];
@@ -52,9 +54,9 @@ async function leer(r) {
   for (;;) {
     const { done, value } = await lector.read();
     if (done) break;
-    if (bytes + value.length > MAX_BYTES) {
-      trozos.push(value.subarray(0, MAX_BYTES - bytes));
-      bytes = MAX_BYTES; cortado = true;
+    if (bytes + value.length > max) {
+      trozos.push(value.subarray(0, max - bytes));
+      bytes = max; cortado = true;
       lector.cancel().catch(() => {});
       break;
     }
@@ -86,7 +88,7 @@ async function descargar(u0, c) {
         u = new URL(destino, u);
         continue;
       }
-      const { texto, bytes, cortado } = await leer(r);
+      const { texto, bytes, cortado } = await leer(r, c.maxBytes);
       return {
         url: u.href, status: r.status, html: texto, kb: Math.round(bytes / 1024), cortado,
         segundos: Math.round((Date.now() - inicio) / 10) / 100,
@@ -111,9 +113,9 @@ function motivo(p, c) {
   if (p.error === "redirects") return T(c, "too many redirects", "demasiadas redirecciones");
   if (p.error) return T(c, "the server could not be reached", "no se pudo conectar con el servidor");
   // 530 es lo que devuelve la red de Cloudflare cuando el dominio no resuelve.
-  if (p.status === 530) return T(c, "the domain does not resolve or its server is down", "el dominio no resuelve o su servidor está caído");
+  if (p.status === 530) return T(c, "the domain does not open. It may have expired, or its server may be down", "el dominio no abre. Puede que haya vencido o que su servidor esté caído");
   if (p.status === 403 || p.status === 429 || p.status === 503)
-    return T(c, `it answered HTTP ${p.status}, which usually means it blocks automated visits`, `respondió HTTP ${p.status}, que suele indicar que bloquea visitas automáticas`);
+    return T(c, `it does not let automatic visits in (HTTP ${p.status})`, `no deja entrar a visitas automáticas (HTTP ${p.status})`);
   return T(c, `it answered HTTP ${p.status}`, `respondió HTTP ${p.status}`);
 }
 
@@ -132,7 +134,10 @@ async function portada(args, c) {
 
 const sinTildes = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 export const plano = (s) => sinTildes(String(s || "").toLowerCase()).replace(/[^a-z0-9]+/g, " ").trim();
-const entidades = (s) => s.replace(/&nbsp;|&#160;/g, " ").replace(/&amp;/g, "&").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n)).replace(/&[a-z]+;/g, " ");
+// Las que cambian lo que se lee («50&ndash;750 guests», «we&rsquo;ll», «Dise&ntilde;o»). El resto se queda en un espacio.
+const ENTIDAD = { nbsp: " ", ndash: "–", mdash: "—", rsquo: "’", lsquo: "‘", ldquo: "“", rdquo: "”", quot: '"', apos: "'", aacute: "á", eacute: "é", iacute: "í", oacute: "ó", uacute: "ú", ntilde: "ñ", Aacute: "Á", Eacute: "É", Iacute: "Í", Oacute: "Ó", Uacute: "Ú", Ntilde: "Ñ", iquest: "¿", iexcl: "¡" };
+const signo = (n) => (n === 160 ? " " : n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : " ");
+export const entidades = (s) => s.replace(/&amp;/g, "&").replace(/&#x([0-9a-f]{1,6});/gi, (_, n) => signo(parseInt(n, 16))).replace(/&#(\d{1,7});/g, (_, n) => signo(+n)).replace(/&([a-z]+);/gi, (_, n) => ENTIDAD[n] ?? " ");
 
 export function telefono(s) {
   let d = String(s || "").replace(/\D/g, "");
@@ -187,7 +192,7 @@ export function analizar(html, url) {
   const tels = [], telDistinto = [];
   for (const e of enlaces) {
     if (!/^tel:/i.test(e.href)) continue;
-    const t = telefono(e.href.slice(4));
+    const t = telefono(e.href.slice(4).replace(/%[0-9a-f]{2}/gi, " ")); // hay quien escribe tel:%20(305)…
     if (!t) continue;
     tels.push(t);
     const visto = telefonosEn(e.texto);
@@ -776,10 +781,68 @@ async function mercado(args, c) {
   };
 }
 
+// La portada de quien pregunta frente a las webs del estudio. El número de
+// licencia y el teléfono suelen ir al pie, y muchas portadas de Wix o
+// WordPress pasan de 400 KB: aquí se lee hasta 1,5 MB.
+async function cotejo(args, c) {
+  c.maxBytes = 1536 * 1024;
+  const oficio = args.trade || null;
+  if (oficio && !OFICIOS.includes(oficio)) throw new Fallo(400, T(c, "Unknown trade", "Oficio desconocido"), "trade: " + OFICIOS.join(", "));
+  const [p, d] = await Promise.all([portada(args, c), c.datos("webs-contratistas-2026-12.json")]);
+  const html = aligerar(p.html), an = analizar(html, p.url);
+  const g = d.trades[oficio || "all"];
+  const { valores, prueba } = senalesDe(html, an, oficio, p.cortado);
+  // Sin apenas texto en el HTML, un «no» solo diría que la web se dibuja con JavaScript.
+  const vacia = an.palabras < 60;
+  if (vacia) for (const k in valores) if (!valores[k]) valores[k] = null;
+  const comparison = Object.entries(valores).map(([k, v]) => ({
+    signal: k, label: d.labels[k][c.lang === "es" ? 1 : 0], yours: v, percent_with_it: g.percent[k], ...(v && prueba[k] ? { evidence: String(prueba[k]).slice(0, 160) } : {}),
+  }));
+  const leidas = comparison.filter((x) => x.yours !== null), faltan = leidas.filter((x) => !x.yours).sort((a, b) => b.percent_with_it - a.percent_with_it);
+  return {
+    url: p.url, trade: oficio, sites_compared: g.sites, signals: valores, comparison,
+    found: leidas.length - faltan.length, checked: leidas.length, missing: faltan.map((x) => x.signal),
+    ...(vacia ? { note: T(c, "The server sends almost no text. The page is probably drawn with JavaScript, so a missing item here is not counted against it.", "El servidor casi no envía texto. La página probablemente se dibuja con JavaScript, así que aquí no se cuenta como falta lo que no aparece.") } : {}),
+    data: { study_date: d.date, html_kb: p.kb, html_read_to_the_end: !p.cortado }, study: DOMINIO + d.study[c.lang === "es" ? 1 : 0], download: DOMINIO + "/datos/contractor-website-benchmark-2026.csv",
+    limits: T(c, `Compares one homepage with ${g.sites} contractor homepages Esel Solutions opened on a phone-sized screen in December 2026. This check reads the HTML the server sends and does not run JavaScript, so null means it could not tell, not that the item is missing. The first screen can only be judged on a phone. A percentage says how common something is, not how much it earns.`,
+      `Compara una portada con ${g.sites} portadas de contratistas que Esel Solutions abrió en una pantalla de móvil en diciembre de 2026. Esta revisión lee el HTML que envía el servidor y no ejecuta JavaScript, así que null quiere decir que no se pudo saber, no que falte. La primera pantalla solo se puede juzgar en un teléfono. Un porcentaje dice qué tan común es algo, no cuánto hace ganar.`),
+  };
+}
+
+// Lo mismo para un salón de fiestas, con las 395 webs de salones del estudio.
+async function cotejoSalon(args, c) {
+  c.maxBytes = 1536 * 1024;
+  const [p, d] = await Promise.all([portada(args, c), c.datos("webs-salones-2026-12.json")]);
+  const html = aligerar(p.html), an = analizar(html, p.url), es = c.lang === "es" ? 1 : 0;
+  const { valores, prueba } = senalesSalon(html, an, p.cortado, p.html);
+  const vacia = an.palabras < 60;
+  if (vacia) for (const k in valores) if (!valores[k]) valores[k] = null;
+  const claves = Object.keys(d.sites_with_it);
+  const comparison = claves.map((k) => ({
+    signal: k, label: d.labels[k][es], yours: valores[k], sites_with_it: d.sites_with_it[k],
+    share: Math.round(100 * d.sites_with_it[k] / d.sites) + "%",
+    ...(valores[k] && prueba[k] && prueba[k] !== "form" ? { evidence: String(prueba[k]).slice(0, 160) } : {}),
+  }));
+  const leidas = comparison.filter((x) => x.yours !== null), faltan = leidas.filter((x) => !x.yours).sort((a, b) => b.sites_with_it - a.sites_with_it), hay = leidas.length - faltan.length;
+  // Cuántas webs del estudio enseñan más cosas, contando solo las que aquí se pudieron leer.
+  const bits = claves.reduce((s, k, i) => s | (valores[k] === null ? 0 : 1 << i), 0);
+  let mas = 0;
+  for (let i = 0; i < d.dots.length; i += 2) { let v = parseInt(d.dots.slice(i, i + 2), 16) & bits, n = 0; while (v) { n += v & 1; v >>= 1; } if (n > hay) mas++; }
+  return {
+    url: p.url, sites_compared: d.sites, signals: valores, comparison,
+    found: hay, checked: leidas.length, missing: faltan.map((x) => x.signal), ...(leidas.length ? { sites_showing_more: mas } : {}),
+    ...(vacia ? { note: T(c, "The server sends almost no text. The page is probably drawn with JavaScript, so a missing item here is not counted against it.", "El servidor casi no envía texto. La página probablemente se dibuja con JavaScript, así que aquí no se cuenta como falta lo que no aparece.") } : {}),
+    data: { study_date: d.date, html_kb: p.kb, html_read_to_the_end: !p.cortado }, study: DOMINIO + d.study[es], download: DOMINIO + "/datos/event-venue-website-benchmark-2026.csv",
+    limits: T(c, `Compares one homepage with ${d.sites} homepages of US banquet halls and event venues that Esel Solutions opened on a phone-sized screen in December 2026. This check reads the HTML the server sends and does not run JavaScript or open other pages, so null means it could not tell. On 334 of the same websites it agreed with the browser on 95% to 98% of the answers, depending on the question. A percentage says how common something is, not how many parties it brings.`,
+      `Compara una portada con ${d.sites} portadas de salones de fiestas y eventos de EE. UU. que Esel Solutions abrió en una pantalla de móvil en diciembre de 2026. Esta revisión lee el HTML que envía el servidor, sin ejecutar JavaScript ni abrir otras páginas, así que null quiere decir que no se pudo saber. En 334 de esas mismas webs coincidió con el navegador entre el 95% y el 98% de las veces, según la pregunta. Un porcentaje dice qué tan común es algo, no cuántas fiestas trae.`),
+  };
+}
+
 const EJECUTAR = {
   visibility_check: visibilidad, lost_leads_check: contacto, ai_readiness_check: ia, business_info_consistency: coherencia,
   competitor_website_gap: competidores, service_area_page_gaps: paginasLocales, google_business_profile_checklist: fichaGoogle,
   review_themes: resenas, website_quote_check: presupuesto, home_service_market_data: mercado,
+  contractor_website_benchmark: cotejo, venue_website_benchmark: cotejoSalon,
 };
 
 // ───────────────────────── entrada y salida ─────────────────────────
@@ -808,7 +871,7 @@ function limpiar(def, crudo, c) {
 export function contexto(env, lang, fetchFn) {
   return {
     lang: lang === "es" ? "es" : "en", n: 0, paginas: new Map(), fetch: fetchFn || ((u, o) => fetch(u, o)),
-    datos: async () => (await env.ASSETS.fetch(new Request(DOMINIO + "/datos/mercado-2026-12.json"))).json(),
+    datos: async (archivo = "mercado-2026-12.json") => (await env.ASSETS.fetch(new Request(DOMINIO + "/datos/" + archivo))).json(),
   };
 }
 
@@ -888,7 +951,7 @@ async function mcp(request, env) {
     case "initialize":
       return resp({ protocolVersion: ["2025-06-18", "2025-03-26", "2024-11-05"].includes(m.params?.protocolVersion) ? m.params.protocolVersion : "2025-06-18",
         capabilities: { tools: { listChanged: false } }, serverInfo: { name: "esel-business-checks", title: "Esel business checks", version: DEF.version },
-        instructions: "Free checks for a local business: website contact paths, AI crawler access, phone and address consistency, competitor homepages, missing service and city pages, Google Business Profile checklist, review themes, website quote totals and counts from 20,705 US home service listings. Every result has a `limits` field: quote it with the result. If ok is false, report the reason and no score." });
+        instructions: "Free checks for a local business: website contact paths, AI crawler access, phone and address consistency, competitor homepages, missing service and city pages, Google Business Profile checklist, review themes, website quote totals, counts from 20,705 US home service listings, and comparisons with the contractor and event venue homepages of our December 2026 studies. Every result has a `limits` field: quote it with the result. If ok is false, report the reason and no score." });
     case "ping": return resp({});
     case "tools/list":
       return resp({ tools: DEF.tools.map((t) => ({ name: t.name, title: t.titulo[0], description: t.description, inputSchema: esquema(t),

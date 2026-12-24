@@ -1,0 +1,53 @@
+{
+ "date": "2026-12-23",
+ "study": [
+  "/guides/event-venue-website-benchmark",
+  "/es/guias/estudio-paginas-web-de-salones"
+ ],
+ "sites": 395,
+ "labels": {
+  "photos": [
+   "Photos of the venue",
+   "Fotos del salón"
+  ],
+  "address": [
+   "The address",
+   "La dirección"
+  ],
+  "date_request": [
+   "A form or a button to book or visit",
+   "Un formulario o un botón para pedir fecha o visita"
+  ],
+  "call_link": [
+   "A phone number you can tap",
+   "Un teléfono que se marca con un toque"
+  ],
+  "capacity": [
+   "How many guests fit",
+   "Cuántos invitados caben"
+  ],
+  "price": [
+   "Any price",
+   "Algún precio"
+  ],
+  "spanish": [
+   "Something in Spanish",
+   "Algo en español"
+  ],
+  "whatsapp": [
+   "A WhatsApp link",
+   "Un enlace de WhatsApp"
+  ]
+ },
+ "sites_with_it": {
+  "photos": 354,
+  "address": 315,
+  "date_request": 308,
+  "call_link": 246,
+  "capacity": 159,
+  "price": 40,
+  "spanish": 34,
+  "whatsapp": 20
+ },
+ "dots": "00000000000000000101010101010101010101010202020303030303030303030303030405050505050505050505050505050505050505050606060707070707070707070707070707070707070707070707070707070707070709090a0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0c0c0d0d0d0d0d0d0d0e0e0e0e0e0e0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f11111113131314151515151515151515151516171717171717171717171717171717171717171717191a1b1b1b1b1b1d1d1e1e1e1e1e1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f232527272f2f2f3133353536373737373d3e3e3e3f3f3f3f3f3f3f3f3f3f3f3f3f4343474b4b4b4d4e4e4f4f4f4f4f5b5d5f5f5f5f5f5f5f5f6f7f7f8b8d8e8f8f93989b9f9fa4abbfc3cfcfcfcfdfff"
+}

@@ -1,6 +1,6 @@
 # Esel business checks
 
-Ten free checks for local business websites, served as a JSON API and as a remote MCP server. No account, no API key.
+Twelve free checks for local business websites, served as a JSON API and as a remote MCP server. No account, no API key.
 
 A business owner asks an AI assistant why the phone is quiet. The assistant can open the website, but it cannot easily tell whether the call button dials the right number or whether `robots.txt` keeps AI crawlers out. These tools answer that kind of question with the evidence found on the page.
 
@@ -31,6 +31,7 @@ Or call the API directly:
 curl -s 'https://eselweb.com/api/v1/lost-leads?url=example.com'
 curl -s 'https://eselweb.com/api/v1/ai-readiness?url=example.com&lang=es'
 curl -s 'https://eselweb.com/api/v1/market?trade=plumbing&state=FL'
+curl -s 'https://eselweb.com/api/v1/venue-benchmark?url=example.com'
 ```
 
 Every check answers GET with query parameters or POST with a JSON body. `lang` is `en` or `es`.
@@ -48,6 +49,8 @@ Every check answers GET with query parameters or POST with a JSON body. `lang` i
 | `google_business_profile_checklist` | `/api/v1/google-profile` | Scores profile facts the caller supplies against [Google's own tips](https://support.google.com/business/answer/7091) |
 | `review_themes` | `/api/v1/review-themes` | Counts themes in reviews the caller supplies, in English and Spanish |
 | `website_quote_check` | `/api/v1/website-quote` | One-year and three-year totals of a website quote |
+| `contractor_website_benchmark` | `/api/v1/contractor-benchmark` | Compares a contractor homepage with 1,227 contractor homepages opened on a phone-sized screen in December 2026 |
+| `venue_website_benchmark` | `/api/v1/venue-benchmark` | Compares a banquet hall or event venue homepage with 395 venue homepages: photos, address, date request, call link, capacity, price, Spanish, WhatsApp |
 | `home_service_market_data` | `/api/v1/market` | Counts from 20,705 Google Places records of US home service businesses |
 
 ## Reading an answer
@@ -59,6 +62,8 @@ Each finding has a `status` (`fail`, `warn`, `pass`, `info`), a title, a detail 
 ## What these checks do not do
 
 They read public HTML. They do not run JavaScript, read Google Business Profile, fetch reviews, measure rankings or estimate lost revenue. The profile checklist and the review counter work on facts the caller supplies. Review themes are matched with fixed word lists, not a language model.
+
+The two benchmarks read the HTML the server sends, without running JavaScript, so `null` means the check could not tell. On 334 of the venue websites in the study, that reading agreed with the browser on 95% to 98% of the answers, depending on the question. The studies are published with their method and data: [contractor websites](https://eselweb.com/guides/contractor-website-benchmark) and [event venue websites](https://eselweb.com/guides/event-venue-website-benchmark).
 
 The market counts come from one extract dated December 20, 2026 (`public/datos/mercado-2026-12.json`). Areas are search labels, an empty website field does not prove a business has no website, and it is not a random sample of US businesses.
 
@@ -73,7 +78,7 @@ npm test          # node --test, no network
 npx wrangler dev  # local Cloudflare Worker on http://localhost:8787/api/v1
 ```
 
-`inteligencia.json` holds the tool definitions, `inteligencia.js` the checks, the HTTP layer and the MCP endpoint. Code comments and internal names are in Spanish. Tool names, parameters and answers are in English.
+`inteligencia.json` holds the tool definitions, `inteligencia.js` the checks, the HTTP layer and the MCP endpoint, and `cotejo.js` and `cotejo-salones.js` the rules behind the two benchmarks. Code comments and internal names are in Spanish. Tool names, parameters and answers are in English.
 
 ## License
 

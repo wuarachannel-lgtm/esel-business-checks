@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
-import { ejecutar, contexto, atender, leerRobots, telefono, normalizar, Fallo, demasiadas } from './inteligencia.js';
+import { analizar, ejecutar, contexto, atender, leerRobots, telefono, normalizar, Fallo, demasiadas } from './inteligencia.js';
 
 const DATOS = JSON.parse(await readFile(new URL('fuentes-datos/mercado-2026-12.json', import.meta.url)));
 const DEF = JSON.parse(await readFile(new URL('inteligencia.json', import.meta.url)));
@@ -46,6 +46,13 @@ test('contacto: la web buena no falla en nada y la rota falla en lo que se le ro
   for (const id of ['viewport', 'call_link_mismatch', 'whatsapp', 'contact_page']) assert.ok(ids(m, 'fail').includes(id), id);
   assert.ok(ids(m, 'warn').includes('phone_conflict') && ids(m, 'warn').includes('form'));
   assert.ok(m.score < 50);
+});
+
+test('contacto: un enlace tel: con espacios codificados marca bien y no se acusa', () => {
+  const lee = (h) => analizar(`<html><body>${h}</body></html>`, 'https://x.example/');
+  const bien = lee('<a href="tel:%20(305)%20555-0142">(305) 555-0142</a>');
+  assert.deepEqual([bien.tels, bien.telDistinto], [['(305) 555-0142'], []]);
+  assert.equal(lee('<a href="tel:%20(305)%20555-0199">(305) 555-0142</a>').telDistinto.length, 1);
 });
 
 test('IA: lee robots.txt por rastreador y distingue buscar de entrenar', async () => {
@@ -169,13 +176,13 @@ test('HTTP: índice, GET, errores con su código, CORS y el freno', async () => 
   assert.ok(!demasiadas('prueba', 1000, 2) && !demasiadas('prueba', 1001, 2) && demasiadas('prueba', 1002, 2) && !demasiadas('prueba', 70000, 2));
 });
 
-test('MCP: inicializa, lista las diez y llama a una; el fallo vuelve como isError', async () => {
+test('MCP: inicializa, lista las doce y llama a una; el fallo vuelve como isError', async () => {
   const rpc = async (cuerpo) => (await atender(new Request('https://eselweb.com/mcp', { method: 'POST', body: JSON.stringify({ jsonrpc: '2.0', ...cuerpo }) }), env, {}));
   const ini = await (await rpc({ id: 1, method: 'initialize', params: { protocolVersion: '2025-03-26' } })).json();
   assert.equal(ini.result.protocolVersion, '2025-03-26');
   assert.equal((await rpc({ method: 'notifications/initialized' })).status, 202);
   const lista = await (await rpc({ id: 2, method: 'tools/list' })).json();
-  assert.equal(lista.result.tools.length, 10);
+  assert.equal(lista.result.tools.length, 12);
   assert.ok(lista.result.tools.every((t) => t.inputSchema.type === 'object' && t.description.length > 80));
   const ok = await (await rpc({ id: 3, method: 'tools/call', params: { name: 'home_service_market_data', arguments: { trade: 'roofing' } } })).json();
   assert.equal(ok.result.isError, false);

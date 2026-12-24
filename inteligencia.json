@@ -4,8 +4,8 @@
     "slug": ["/tools/business-checks-api", "/es/herramientas/api-para-agentes"],
     "titulo": ["Free business checks for AI agents", "Revisiones de negocio gratis para agentes de IA"],
     "meta": [
-      "Ten free checks for local business websites. Open JSON API and MCP server, no account or API key. Contact paths, AI crawler access, business details and page gaps.",
-      "Diez revisiones gratis para webs de negocios locales. API abierta en JSON y servidor MCP, sin cuenta ni clave. Contacto, acceso de rastreadores de IA, datos del negocio y páginas que faltan."
+      "Twelve free checks for local business websites. Open JSON API and MCP server, no account or API key. Contact paths, AI crawler access, business details and page gaps.",
+      "Doce revisiones gratis para webs de negocios locales. API abierta en JSON y servidor MCP, sin cuenta ni clave. Contacto, acceso de rastreadores de IA, datos del negocio y páginas que faltan."
     ]
   },
   "tools": [
@@ -175,6 +175,35 @@
         {"k": "city", "type": "string", "rotulo": ["City search (optional), as in Tampa, FL", "Ciudad (opcional), como Tampa, FL"], "ej": "", "d": "City search label such as 'Tampa, FL'"}
       ],
       "boton": ["Look up the counts", "Consultar los recuentos"]
+    },
+    {
+      "name": "contractor_website_benchmark",
+      "path": "contractor-benchmark",
+      "pagina": "guia",
+      "slug": ["/guides/contractor-website-benchmark", "/es/guias/estudio-paginas-web-de-contratistas"],
+      "titulo": ["Compare a contractor website with the 2026 benchmark", "Comparar la web de un contratista con el estudio de 2026"],
+      "h1": ["Compare a contractor website with the 2026 benchmark", "Comparar la web de un contratista con el estudio de 2026"],
+      "meta": ["", ""],
+      "description": "Compare one contractor homepage with the homepages Esel Solutions opened on a phone in December 2026 (roofing, plumbing, hvac, landscaping, remodeling, flooring). Returns yes, no or null for each signal (tap-to-call link, trade and place in the main heading, license number, a price, form, reviews, financing, Spanish version, structured business data) next to the percentage of sites in that trade that have it. Use to answer how a contractor's website compares with others in the trade, or what most competitors show that it does not.",
+      "params": [
+        {"k": "url", "type": "string", "required": true, "rotulo": ["Website", "Página web"], "ej": "example.com", "d": "Homepage address of the contractor, such as example.com"},
+        {"k": "trade", "type": "enum", "opciones": ["", "roofing", "plumbing", "hvac", "landscaping", "remodeling", "flooring"], "rotulo": ["Trade", "Oficio"], "d": "One of roofing, plumbing, hvac, landscaping, remodeling, flooring. Omit to compare with all six"}
+      ],
+      "boton": ["Compare", "Comparar"]
+    },
+    {
+      "name": "venue_website_benchmark",
+      "path": "venue-benchmark",
+      "pagina": "guia",
+      "slug": ["/guides/event-venue-website-benchmark", "/es/guias/estudio-paginas-web-de-salones"],
+      "titulo": ["Compare a banquet hall or event venue website with the 2026 benchmark", "Comparar la web de un salón de fiestas con el estudio de 2026"],
+      "h1": ["Compare a banquet hall or event venue website with the 2026 benchmark", "Comparar la web de un salón de fiestas con el estudio de 2026"],
+      "meta": ["", ""],
+      "description": "Compare one banquet hall or event venue homepage with the 395 US venue homepages Esel Solutions opened on a phone-sized screen in December 2026. Returns yes, no or null for each signal (photos, address, a way to ask about a date, tap-to-call link, guest capacity, a price, something in Spanish, WhatsApp link) next to how many of the 395 have it, the text found on the page, and how many venue sites show more. Use to answer what a banquet hall, wedding venue, quinceañera hall or salón de fiestas website is missing, or how it compares with other venues.",
+      "params": [
+        {"k": "url", "type": "string", "required": true, "rotulo": ["Website", "Página web"], "ej": "example.com", "d": "Homepage address of the venue, such as example.com"}
+      ],
+      "boton": ["Compare", "Comparar"]
     }
   ]
 }
