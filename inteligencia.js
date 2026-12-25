@@ -912,9 +912,22 @@ function limpiar(def, crudo, c) {
   return args;
 }
 
+// El worker no puede pedirse una página a sí mismo por la red: Cloudflare contesta 522.
+// Lo de eselweb.com se lee de los archivos publicados, con los saltos que haría el worker.
+function deCasa(env, u, o) {
+  const url = new URL(u);
+  if (url.hostname !== "eselweb.com" || url.protocol !== "https:") {
+    url.hostname = "eselweb.com"; url.protocol = "https:";
+    return new Response(null, { status: 301, headers: { Location: url.href } });
+  }
+  return env.ASSETS.fetch(new Request(url, o));
+}
+
 export function contexto(env, lang, fetchFn) {
+  const red = fetchFn || ((u, o) => fetch(u, o));
   return {
-    lang: lang === "es" ? "es" : "en", n: 0, paginas: new Map(), fetch: fetchFn || ((u, o) => fetch(u, o)),
+    lang: lang === "es" ? "es" : "en", n: 0, paginas: new Map(), 
+    fetch: async (u, o) => (/^(www\.)?eselweb\.com$/.test(new URL(u).hostname) ? deCasa(env, u, o) : red(u, o)),
     datos: async (archivo = "mercado-2026-12.json") => (await env.ASSETS.fetch(new Request(DOMINIO + "/datos/" + archivo))).json(),
   };
 }

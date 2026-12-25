@@ -103,6 +103,21 @@ test('IA: distingue la web que abre a los rastreadores de la que los rechaza por
   assert.ok(!v.findings.some((h) => h.id === 'firewall'));
 });
 
+test('eselweb.com se lee de sus archivos: pedírsela por la red devuelve 522', async () => {
+  const vistas = [];
+  const casa = { ASSETS: { fetch: async (r) => { vistas.push(r.url); return new Response(new URL(r.url).pathname === '/' ? BUENA : 'no', { status: new URL(r.url).pathname === '/' ? 200 : 404, headers: { 'content-type': 'text/html' } }); } } };
+  const red = async () => new Response('error 522', { status: 522 });
+  for (const url of ['eselweb.com', 'http://www.eselweb.com/']) {
+    const r = await ejecutar('ai_readiness_check', { url }, contexto(casa, 'es', red));
+    assert.equal(r.url, 'https://eselweb.com/');
+    assert.ok(ids(r, 'pass').includes('firewall'));
+  }
+  assert.ok(vistas.includes('https://eselweb.com/robots.txt'));
+  // Otra web sigue saliendo a la red, y un nombre parecido no cuela.
+  for (const url of ['otra.example', 'eselweb.com.example.org'])
+    await assert.rejects(ejecutar('ai_readiness_check', { url }, contexto(casa, 'es', red)), /HTTP 522/);
+});
+
 test('coherencia: un teléfono frente a tres, y el esperado que no está', async () => {
   const b = await correr('business_info_consistency', { url: 'buena.example', phone: '305 555 0142', name: 'Rivera Plumbing' });
   assert.equal(b.score, 100);
