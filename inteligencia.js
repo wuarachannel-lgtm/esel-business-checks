@@ -369,7 +369,41 @@ export function leerRobots(txt) {
   };
 }
 
-async function ia(args, c) {
+// Con qué nombre se presenta cada rastreador que abre páginas para contestar a alguien.
+// Googlebot y Bingbot no están: es corriente que un cortafuegos rechace a quien se hace
+// pasar por ellos, y saldría un bloqueo que no existe. Los de entrenamiento tampoco:
+// cerrarles es decisión del dueño.
+const PRESENTACION = {
+  "OAI-SearchBot": "OAI-SearchBot/1.3; +https://openai.com/searchbot", "ChatGPT-User": "ChatGPT-User/1.0; +https://openai.com/bot",
+  "Claude-SearchBot": "Claude-SearchBot/1.0; +https://www.anthropic.com", "Claude-User": "Claude-User/1.0; +https://www.anthropic.com",
+  PerplexityBot: "PerplexityBot/1.0; +https://perplexity.ai/perplexitybot", "Perplexity-User": "Perplexity-User/1.0; +https://perplexity.ai/perplexity-user",
+};
+const CIERRA = [401, 403, 406, 429, 503];
+
+// Solo mira cómo contesta el servidor; no lee el cuerpo. La visita sigue diciendo quiénes somos.
+async function llamar(u, nombre, c) {
+  if (++c.n > MAX_PETICIONES) return { visit: "unknown" };
+  try {
+    const r = await c.fetch(u, { redirect: "manual", signal: AbortSignal.timeout(TIEMPO), headers: { Accept: "text/html,*/*;q=0.5",
+      "User-Agent": nombre ? `Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ${nombre}) EselCheck/1.0 (+https://eselweb.com/tools/business-checks-api)` : UA } });
+    r.body?.cancel().catch(() => {});
+    const reto = r.headers.get("cf-mitigated") || r.headers.get("x-vercel-mitigated");
+    if (reto || CIERRA.includes(r.status)) return { visit: "refused", visit_status: r.status };
+    return r.status === 200 ? { visit: "opened", visit_status: 200 } : { visit: "unknown", visit_status: r.status };
+  } catch { return { visit: "unknown" }; }
+}
+
+// Abre la portada presentándose como cada rastreador que robots.txt deja pasar. Si alguno
+// se queda fuera, repite la visita normal: si tampoco entra ya, el servidor se cansó de
+// visitas seguidas y no hay nada que decir de los rastreadores.
+async function probarNombres(p, rastreadores, c) {
+  const van = rastreadores.filter((r) => PRESENTACION[r.crawler] && r.access !== "blocked");
+  const res = await Promise.all(van.map((r) => llamar(p.url, PRESENTACION[r.crawler], c)));
+  const dudoso = res.some((x) => x.visit === "refused") && (await llamar(p.url, null, c)).visit !== "opened";
+  van.forEach((r, i) => Object.assign(r, dudoso ? { visit: "unknown" } : res[i]));
+}
+
+async function ia(args, c, visitar = true) {
   const p = await portada(args, c);
   const an = analizar(p.html, p.url);
   const raiz = new URL(p.url).origin;
@@ -391,6 +425,16 @@ async function ia(args, c) {
   const entreno = cerrados.filter((r) => r.use === "training");
   if (entreno.length) f.push(H("robots_training", "info", T(c, "Training crawlers are blocked", "Los rastreadores de entrenamiento están bloqueados"),
     T(c, "That is the owner's choice. It does not stop assistants from opening the page for a user.", "Es una decisión del dueño. No impide que un asistente abra la página para un usuario."), { evidence: entreno.map((r) => r.crawler) }));
+
+  if (visitar) {
+    await probarNombres(p, rastreadores, c);
+    const fuera = rastreadores.filter((r) => r.visit === "refused"), dentro = rastreadores.filter((r) => r.visit === "opened");
+    if (fuera.length) f.push(H("firewall", "warn", T(c, `Possible firewall block for ${fuera.length} AI crawler${fuera.length > 1 ? "s" : ""}`, `Posible bloqueo del cortafuegos a ${fuera.length} rastreador${fuera.length > 1 ? "es" : ""} de IA`),
+      T(c, "The page opened for a normal visit and was refused when the visit used these names. Some firewalls refuse the name when it comes from us and still let the real crawler in, so look at the bot settings of your hosting or security service before you change anything. It does not lower the score.",
+        "La página abrió en una visita normal y se negó cuando la visita usó estos nombres. Algunos cortafuegos rechazan el nombre si viene de nosotros y dejan pasar al rastreador verdadero, así que mire los ajustes de bots de su hosting o de su servicio de seguridad antes de cambiar nada. No baja la nota."),
+      { evidence: fuera.map((r) => `${r.crawler} (HTTP ${r.visit_status})`) }));
+    else if (dentro.length) f.push(H("firewall", "pass", T(c, "The page opens for visits that use AI crawler names", "La página abre a visitas con nombre de rastreador de IA"), "", { evidence: dentro.map((r) => r.crawler) }));
+  }
 
   const noindex = /noindex/i.test(an.robots || "") || /noindex/i.test(p.xrobots);
   f.push(noindex ? H("noindex", "fail", T(c, "The homepage asks not to be indexed", "La portada pide no ser indexada"),
@@ -438,8 +482,8 @@ async function ia(args, c) {
     url: p.url, score: nota(f), findings: f,
     data: { crawlers: rastreadores, title: an.titulo, description: an.descripcion, h1: an.h1.slice(0, 2), words_without_js: an.palabras,
       structured_data_types: [...new Set(an.nodos.flatMap(tipos))].slice(0, 12), lang: an.idioma },
-    limits: T(c, "Reads robots.txt and the homepage HTML. A firewall or bot manager can block a crawler without any robots.txt rule, and that is not visible from here. Passing every check does not mean an assistant will recommend the business.",
-      "Lee robots.txt y el HTML de la portada. Un cortafuegos o gestor de bots puede bloquear un rastreador sin ninguna regla en robots.txt, y eso no se ve desde aquí. Pasar todas las comprobaciones no significa que un asistente vaya a recomendar el negocio."),
+    limits: T(c, "Reads robots.txt and the homepage HTML, and opens the homepage under the names of up to six AI crawlers that robots.txt lets in. Those visits come from our server, not from the real crawlers, so a refusal is a possible block and an open page is not proof that the real crawler gets in. Passing every check does not mean an assistant will recommend the business.",
+      "Lee robots.txt y el HTML de la portada, y abre la portada con el nombre de hasta seis rastreadores de IA que robots.txt deja pasar. Esas visitas salen de nuestro servidor, no de los rastreadores verdaderos: una negativa es un posible bloqueo y una página abierta no prueba que el rastreador verdadero entre. Pasar todas las comprobaciones no significa que un asistente vaya a recomendar el negocio."),
   };
 }
 
@@ -504,7 +548,7 @@ async function coherencia(args, c) {
 }
 
 async function visibilidad(args, c) {
-  const partes = await Promise.all([contacto(args, c), ia(args, c), coherencia(args, c)]);
+  const partes = await Promise.all([contacto(args, c), ia(args, c, false), coherencia(args, c)]);
   const [a, b, d] = partes;
   const pesa = { fail: 0, warn: 1 };
   const vistos = new Set();

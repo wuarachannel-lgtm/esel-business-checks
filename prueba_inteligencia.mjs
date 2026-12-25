@@ -24,12 +24,18 @@ const SITIOS = {
   'https://buena.example/contact': BUENA,
   'https://buena.example/robots.txt': 'User-agent: *\nAllow: /\nSitemap: https://buena.example/sitemap.xml\n',
   'https://buena.example/sitemap.xml': '<urlset><url><loc>https://buena.example/</loc></url><url><loc>https://buena.example/services/water-heater-repair</loc></url></urlset>',
+  'https://cortafuegos.example/': BUENA, 'https://reto.example/': BUENA, 'https://cansado.example/': BUENA,
   'https://mala.example/': MALA,
   'https://mala.example/robots.txt': 'User-agent: GPTBot\nDisallow: /\n\nUser-agent: OAI-SearchBot\nUser-agent: PerplexityBot\nDisallow: /\n\nUser-agent: *\nDisallow: /admin\n',
 };
 const pedidas = [];
-const doble = async (u) => {
+let cansancio = 0;
+const doble = async (u, o) => {
   pedidas.push(u);
+  const quien = o?.headers?.['User-Agent'] || '';
+  if (u === 'https://cortafuegos.example/' && /PerplexityBot|ClaudeBot|Claude-/.test(quien)) return new Response('no', { status: 403 });
+  if (u === 'https://reto.example/' && /OAI-SearchBot/.test(quien)) return new Response('<html>', { headers: { 'cf-mitigated': 'challenge' } });
+  if (u === 'https://cansado.example/' && ++cansancio > 1) return new Response('slow down', { status: 429 });
   if (u.startsWith('https://muro.example')) return new Response('denied', { status: 403 });
   if (u === 'https://salta.example/') return new Response(null, { status: 302, headers: { location: 'http://127.0.0.1/admin' } });
   return u in SITIOS ? new Response(SITIOS[u], { headers: { 'content-type': 'text/html' } }) : new Response('no', { status: 404 });
@@ -70,6 +76,31 @@ test('IA: lee robots.txt por rastreador y distingue buscar de entrenar', async (
   assert.equal(r('GPTBot').access, 'allowed');
   assert.equal(r('Bingbot').access, 'allowed');
   assert.equal(leerRobots('User-agent: *\nDisallow: /')('ChatGPT-User').access, 'blocked');
+});
+
+test('IA: distingue la web que abre a los rastreadores de la que los rechaza por su nombre', async () => {
+  const visita = (r) => Object.fromEntries(r.data.crawlers.map((x) => [x.crawler, x.visit]));
+  const b = await correr('ai_readiness_check', { url: 'https://buena.example/' });
+  assert.ok(ids(b, 'pass').includes('firewall'));
+  assert.equal(Object.values(visita(b)).filter((v) => v === 'opened').length, 6);
+  assert.equal(visita(b).Googlebot, undefined);
+  const m = await correr('ai_readiness_check', { url: 'https://cortafuegos.example/' }, 'es');
+  const aviso = m.findings.find((h) => h.id === 'firewall');
+  assert.equal(aviso.status, 'warn');
+  assert.match(aviso.title, /^Posible bloqueo del cortafuegos a 3 rastreadores/);
+  assert.deepEqual(aviso.evidence, ['Claude-SearchBot (HTTP 403)', 'Claude-User (HTTP 403)', 'PerplexityBot (HTTP 403)']);
+  assert.equal(aviso.points_lost, undefined);
+  assert.equal(visita(m)['OAI-SearchBot'], 'opened');
+  // Un reto de Cloudflare contesta 200 y aun así no deja leer.
+  assert.equal(visita(await correr('ai_readiness_check', { url: 'https://reto.example/' }))['OAI-SearchBot'], 'refused');
+  // Si la visita normal también deja de entrar, no se acusa a nadie.
+  const k = await correr('ai_readiness_check', { url: 'https://cansado.example/' });
+  assert.ok(!k.findings.some((h) => h.id === 'firewall'));
+  assert.equal(visita(k)['OAI-SearchBot'], 'unknown');
+  // robots.txt ya le cierra: no se le visita. Y la revisión de visibilidad no hace estas visitas.
+  assert.equal(visita(await correr('ai_readiness_check', { url: 'mala.example' }))['OAI-SearchBot'], undefined);
+  const v = await correr('visibility_check', { url: 'https://cortafuegos.example/' });
+  assert.ok(!v.findings.some((h) => h.id === 'firewall'));
 });
 
 test('coherencia: un teléfono frente a tres, y el esperado que no está', async () => {

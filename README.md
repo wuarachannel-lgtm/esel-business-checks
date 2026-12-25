@@ -42,7 +42,7 @@ Every check answers GET with query parameters or POST with a JSON body. `lang` i
 |---|---|---|
 | `visibility_check` | `/api/v1/visibility` | Runs the three website checks below in one call |
 | `lost_leads_check` | `/api/v1/lost-leads` | Call link, conflicting phone numbers, form, quote link, WhatsApp link, contact pages that fail to load, load time |
-| `ai_readiness_check` | `/api/v1/ai-readiness` | `robots.txt` rules for 13 AI and search crawlers, noindex, canonical, business structured data, text available without JavaScript |
+| `ai_readiness_check` | `/api/v1/ai-readiness` | `robots.txt` rules for 13 AI and search crawlers, a possible firewall block (opens the homepage under up to six crawler names), noindex, canonical, business structured data, text available without JavaScript |
 | `business_info_consistency` | `/api/v1/consistency` | Every phone, email and structured-data address on the homepage and up to four contact pages |
 | `competitor_website_gap` | `/api/v1/competitor-gap` | The same measurements on a homepage and up to four competitor homepages the caller names |
 | `service_area_page_gaps` | `/api/v1/local-pages` | Which services and cities have a page, a mention or nothing, from the sitemap and homepage links |
